@@ -2,7 +2,7 @@ Name:    qBittorrent-Enhanced-Edition
 Summary: qBittorrent Enhanced, based on qBittorrent 
 Epoch:   1
 Version: 5.2.4.10
-Release: 1
+Release: 2
 License: GPL-2.0-or-later
 URL:     https://github.com/c0re100/qBittorrent-Enhanced-Edition
 
@@ -13,23 +13,27 @@ ExcludeArch:   %{ix86}
 Conflicts:     qbittorrent
 Conflicts:     qbittorrent-nox
 
+BuildRequires: appstream
+BuildRequires: boost-devel >= 1.76
 BuildRequires: cmake
+BuildRequires: cmake(Qt6Core)
+BuildRequires: cmake(Qt6DBus)
+BuildRequires: cmake(Qt6Gui)
+BuildRequires: cmake(Qt6LinguistTools)
+BuildRequires: cmake(Qt6Network)
+BuildRequires: cmake(Qt6Sql)
+BuildRequires: cmake(Qt6Svg)
+BuildRequires: cmake(Qt6Widgets)
+BuildRequires: cmake(Qt6Xml)
+BuildRequires: desktop-file-utils
 BuildRequires: gcc-c++
 BuildRequires: gnupg2
 BuildRequires: ninja-build
-BuildRequires: systemd
-BuildRequires: cmake(Qt6Core)
-BuildRequires: cmake(Qt6Gui)
-BuildRequires: cmake(Qt6Svg)
-BuildRequires: cmake(Qt6LinguistTools)
-BuildRequires: libxkbcommon-devel
+BuildRequires: openssl-devel
 BuildRequires: qt6-qtbase-private-devel
-BuildRequires: qt6-linguist
-BuildRequires: rb_libtorrent-devel >= 1.2.12
-BuildRequires: desktop-file-utils
-BuildRequires: boost-devel >= 1.60
-BuildRequires: libappstream-glib
-BuildRequires: openssl-devel-engine
+BuildRequires: rb_libtorrent-devel >= 1.2.19
+BuildRequires: systemd
+BuildRequires: systemd-rpm-macros
 BuildRequires: zlib-ng-compat-static
 
 Requires: python3
@@ -90,8 +94,19 @@ desktop-file-install \
   --dir=%{buildroot}%{_datadir}/applications/ \
   %{buildroot}%{_datadir}/applications/org.qbittorrent.qBittorrent.desktop
 
-appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.qbittorrent.qBittorrent.metainfo.xml
-appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/org.qbittorrent.qBittorrent-nox.metainfo.xml
+%check
+desktop-file-validate %{buildroot}%{_datadir}/applications/org.qbittorrent.qBittorrent.desktop
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/org.qbittorrent.qBittorrent.metainfo.xml
+appstreamcli validate --no-net %{buildroot}%{_metainfodir}/org.qbittorrent.qBittorrent-nox.metainfo.xml
+
+%post nox
+%systemd_post qbittorrent-nox@.service	
+
+%preun nox
+%systemd_preun qbittorrent-nox@.service
+
+%postun nox
+%systemd_postun_with_restart qbittorrent-nox@.service
 
 %files
 %license COPYING
